@@ -63,7 +63,7 @@ namespace MarketDB.UI
         private void btnSatisIslemleri_Click(object sender, EventArgs e)
         {
             var frmSatis = new frmSatisIslemleriForm(_contextFactory);
-            frmSatis.Show();
+            frmSatis.ShowDialog();
         }
     }
 }

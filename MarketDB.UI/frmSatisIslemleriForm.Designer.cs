@@ -195,7 +195,7 @@
             rdPesin.TabStop = true;
             rdPesin.Text = "Pesin";
             rdPesin.UseVisualStyleBackColor = true;
-            rdPesin.CheckedChanged += rdPesin_CheckedChanged;
+           
             // 
             // cmbTaksitSayisi
             // 
@@ -403,6 +403,7 @@
             // rbUye
             // 
             rbUye.AutoSize = true;
+            rbUye.CausesValidation = false;
             rbUye.Checked = true;
             rbUye.Font = new Font("Segoe UI", 9F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
             rbUye.Location = new Point(152, 37);
@@ -450,7 +451,7 @@
             txtFisNo.Name = "txtFisNo";
             txtFisNo.Size = new Size(233, 27);
             txtFisNo.TabIndex = 15;
-            txtFisNo.TextChanged += txtFisNo_TextChanged;
+           
             // 
             // lblFisNo
             // 
@@ -472,7 +473,6 @@
             dtpSatisTarihi.Name = "dtpSatisTarihi";
             dtpSatisTarihi.Size = new Size(233, 27);
             dtpSatisTarihi.TabIndex = 8;
-            dtpSatisTarihi.ValueChanged += dtpSatisTarihi_ValueChanged;
             // 
             // lblSatisTarihi
             // 

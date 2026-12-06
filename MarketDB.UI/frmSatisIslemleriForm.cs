@@ -24,8 +24,6 @@ namespace MarketDB.UI
             _odemeTuruHesabi = new OdemeTuruHesabi();
         }
 
-
-
         private void frmSatisIslemleriForm_Load(object sender, EventArgs e)
         {
             ComboBoxHelper.ComboBoxKrediKartiGetir(cmbKrediKartlari, _dbContextFactory);
@@ -174,22 +172,9 @@ namespace MarketDB.UI
                 ,
                 TuketiciId = tuketiciId
             };
-            using var context = _dbContextFactory.CreateDbContext();
-            context.Sales.Add(satis);
-            context.SaveChanges();
             btnOnay.Enabled = false;
             MessageBox.Show("Satış Bilgileri Tamam. Satış Kalemlerine Geçiniz!");
             cmbKategori.Enabled = true;
-        }
-
-        private void txtFisNo_TextChanged(object sender, EventArgs e)
-        {
-            string fisNo = txtFisNo.Text;
-        }
-
-        private void dtpSatisTarihi_ValueChanged(object sender, EventArgs e)
-        {
-            DateTime dateTime = DateTime.Now;
         }
 
         private void cmbUrun_SelectedIndexChanged(object sender, EventArgs e)
@@ -207,7 +192,7 @@ namespace MarketDB.UI
 
         private void btnSatisKalemiEkle_Click(object sender, EventArgs e)
         {
-            
+
             if (cmbUrun.SelectedItem is not Urun seciliUrun)
             {
                 MessageBox.Show("Bir Ürün Girin!");
@@ -288,8 +273,6 @@ namespace MarketDB.UI
             btnSatisKalemiEkle.Enabled = false;
             KalemFormunuTemizle();
             btnOdemeyeGec.Enabled = true;
-
-
         }
 
 
@@ -356,10 +339,6 @@ namespace MarketDB.UI
 
         }
 
-        private void rdPesin_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
         private void KalemFormunuTemizle()
         {
             cmbKategori.SelectedIndex = -1;
@@ -409,7 +388,7 @@ namespace MarketDB.UI
             }
             int? kartId = null;
             decimal kartTutar = _odemeTuruHesabi.OdemeTuruneGoreTutarHesapla(kalemlerToplami, nakitTutar);
-            if (cmbKrediKartlari.SelectedValue is int seciliKartId && seciliKartId != 0 &&  kartTutar > 0) {kartId = seciliKartId; }
+            if (cmbKrediKartlari.SelectedValue is int seciliKartId && seciliKartId != 0 && kartTutar > 0) { kartId = seciliKartId; }
             if (kartTutar > 0 && kartId == null)
             {
                 MessageBox.Show("Please select a card!\nBir Kart Seçin!");
@@ -417,19 +396,22 @@ namespace MarketDB.UI
             }
             var odemeDetay = new OdemeDetay
             {
-                SatisId = satis.Id,
+                Satis = satis,
                 KartId = kartId,
                 NakitTutar = nakitTutar,
                 KartTutar = kartTutar
             };
-            
+
+
             using var context = _dbContextFactory.CreateDbContext();
+            context.Sales.Add(satis);
+            context.PaymentDetails.Add(odemeDetay);
 
             foreach (SatisKalemi satisKalemi in SatisKalemleriGeciciListe)
             {
                 var dbSatisKalemi = new SatisKalemi
                 {
-                    SatisId = satis.Id,
+                    Satis = satis,
                     UrunId = satisKalemi.UrunId,
                     Miktar = satisKalemi.Miktar,
                     BirimFiyat = satisKalemi.BirimFiyat,
@@ -442,13 +424,30 @@ namespace MarketDB.UI
                 };
                 context.SaleLineItems.Add(dbSatisKalemi);
             }
-
-            context.SaveChanges();
-            MessageBox.Show("Fiş Kaydedildi!");
-            btnKalemleriKaydet.Enabled = false;
-            cmbKategori.Enabled = false;
-            SatisKalemleriGeciciListe.Clear();
-
+            try
+            {
+                context.SaveChanges();
+                MessageBox.Show("Fiş Kaydedildi!");
+                Close();
+            }
+            catch (DbUpdateException)
+            {
+                MessageBox.Show("Veri tabanı hatası!\nKayıt yapılmadı! Tekrar deneyin!\n" +
+                    "Problem devam ediyorsa Sistem Sorumlusuna haber verin!\n\nA database error!\nNothing was saved! Try again!\n" +
+                    "If the problem continues, contact the System Administrator!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Beklenmedik Hata!\nSistem Sorumlusuna haber verin!\n\nAn Unknown error!\n" +
+                    "Contact the System Administrator!");
+                try
+                {
+                    string logSatiri = $"Hata zamanı: {DateTime.Now} | Satış zamanı: {satis.SatisTarihi} | Hata:{ex.Message}\n";
+                    string logDosyaYolu = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "hata_log.txt");
+                    File.AppendAllText(logDosyaYolu, logSatiri);
+                }
+                catch(Exception ) { }
+            }
         }
 
 
@@ -456,18 +455,18 @@ namespace MarketDB.UI
         private void chkNakit_CheckedChanged(object sender, EventArgs e)
         {
             cmbKrediKartlari.SelectedIndex = 0;
-            txtNakitTutar.Text = 0.ToString();
+            txtNakitTutar.Text = "";
             OdemeEtiketleriniGuncelle();
         }
 
         private void chkKrediKarti_CheckedChanged(object sender, EventArgs e)
         {
             cmbKrediKartlari.SelectedIndex = 0;
-            txtNakitTutar.Text = 0.ToString();
+            txtNakitTutar.Text = "";
             OdemeEtiketleriniGuncelle();
         }
         private void txtNakitTutar_TextChanged(object sender, EventArgs e)
-        {        
+        {
             OdemeEtiketleriniGuncelle();
         }
 
@@ -479,7 +478,7 @@ namespace MarketDB.UI
             OdemeEtiketleriniGuncelle();
             if (!chkNakit.Checked && !chkKrediKarti.Checked)
             {
-                 MessageBox.Show("Ödeme Türü Seçiniz");
+                MessageBox.Show("Ödeme Türü Seçiniz");
             }
         }
         private void OdemeEtiketleriniGuncelle()
@@ -488,12 +487,12 @@ namespace MarketDB.UI
             decimal kalemlerToplami = SatisKalemleriGeciciListe.Sum(t => t.KalemToplami);
             if (chkNakit.Checked && !chkKrediKarti.Checked)
             {
-               
+
                 txtNakitTutar.ReadOnly = true;
                 txtNakitTutar.Enabled = false;
                 txtNakitTutar.Text = kalemlerToplami.ToString();
                 lblKartOdemesi.Text = "";
-                lblOdemeToplami.Text = kalemlerToplami.ToString(); 
+                lblOdemeToplami.Text = kalemlerToplami.ToString();
                 cmbKrediKartlari.Enabled = false;
             }
             else if (!chkNakit.Checked && chkKrediKarti.Checked)
@@ -501,19 +500,28 @@ namespace MarketDB.UI
                 txtNakitTutar.Enabled = false;
                 cmbKrediKartlari.Enabled = true;
                 txtNakitTutar.ReadOnly = true;
-                txtNakitTutar.Text = 0.ToString();
+                txtNakitTutar.Text = "";
                 lblKartOdemesi.Text = kalemlerToplami.ToString();
                 lblOdemeToplami.Text = kalemlerToplami.ToString();
             }
             else if (chkNakit.Checked && chkKrediKarti.Checked)
             {
-                
+
                 cmbKrediKartlari.Enabled = true;
                 txtNakitTutar.Enabled = true;
                 txtNakitTutar.ReadOnly = false;
                 decimal.TryParse(txtNakitTutar.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal nakitTutarKismi);
                 decimal kartOdemesi = _odemeTuruHesabi.OdemeTuruneGoreTutarHesapla(kalemlerToplami, nakitTutarKismi);
-                txtNakitTutar.Text = nakitTutarKismi.ToString();
+                if (nakitTutarKismi > kalemlerToplami) 
+                {
+                    txtNakitTutar.ForeColor = Color.Red;
+                    lblNakitTutar.ForeColor = Color.Red;
+                }
+                else 
+                {
+                    txtNakitTutar.ForeColor = SystemColors.WindowText; 
+                    lblNakitTutar.ForeColor = SystemColors.WindowText; 
+                }
                 lblKartOdemesi.Text = kartOdemesi.ToString();
                 lblOdemeToplami.Text = kalemlerToplami.ToString();
             }
@@ -523,13 +531,11 @@ namespace MarketDB.UI
                 txtNakitTutar.ReadOnly = true;
                 lblOdemeToplami.Text = kalemlerToplami.ToString();
                 lblKartOdemesi.Text = "";
-                txtNakitTutar.Text = 0.ToString();
+                txtNakitTutar.Text = "";
                 cmbKrediKartlari.Text = "";
                 cmbKrediKartlari.Enabled = false;
             }
         }
-
-     
     }
 }
 

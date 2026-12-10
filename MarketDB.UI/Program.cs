@@ -32,9 +32,11 @@ namespace MarketDB.UI
             builder.Services.AddDbContextFactory<MarketDbContext>(options =>
                 options.UseSqlServer(connectionString));
             builder.Services.AddTransient<DashboardForm>();
+            builder.Services.AddTransient<frmSatisIslemleriForm>();
+            builder.Services.AddTransient<frmTuketiciIslemleriForm>();
             var host =builder.Build();
             var dashboardForm = host.Services.GetRequiredService<DashboardForm>();
-            Application.Run(dashboardForm);
+            Application.Run(dashboardForm);     
         }
     }
 }

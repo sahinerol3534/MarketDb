@@ -1,6 +1,8 @@
 ﻿using MarketDB.DataAccess.Context;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 namespace MarketDB.UI
 {
 
@@ -14,13 +16,15 @@ namespace MarketDB.UI
         //}
 
         private readonly IDbContextFactory<MarketDbContext> _contextFactory;
-        public DashboardForm(IDbContextFactory<MarketDbContext> contextFactory)
+        private readonly IServiceProvider _serviceProvider;
+        public DashboardForm(IDbContextFactory<MarketDbContext> contextFactory, IServiceProvider serviceProvider)
         {
 
             InitializeComponent();
             _contextFactory = contextFactory;
+            _serviceProvider = serviceProvider;
         }
-
+        
         private void btnUrunleriListele_Click(object sender, EventArgs e)
         {
 
@@ -56,14 +60,18 @@ namespace MarketDB.UI
 
         private void btnTuketiciIslemleri_Click(object sender, EventArgs e)
         {
-            var frmTuketici = new frmTuketiciIslemleriForm(_contextFactory);
-            frmTuketici.Show();
+            //var frmTuketici = new frmTuketiciIslemleriForm(_contextFactory);
+            //frmTuketici.Show();
+           using var frmTuketiciForm =_serviceProvider.GetRequiredService<frmTuketiciIslemleriForm>();
+            frmTuketiciForm.ShowDialog();
         }
 
         private void btnSatisIslemleri_Click(object sender, EventArgs e)
         {
-            var frmSatis = new frmSatisIslemleriForm(_contextFactory);
-            frmSatis.ShowDialog();
+           // var frmSatis = new frmSatisIslemleriForm(_contextFactory);
+           // frmSatis.ShowDialog();
+            using var frmSatisForm = _serviceProvider.GetRequiredService<frmSatisIslemleriForm>();
+            frmSatisForm.ShowDialog();
         }
     }
 }

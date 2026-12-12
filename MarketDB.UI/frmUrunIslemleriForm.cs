@@ -1,6 +1,8 @@
 ﻿using MarketDB.Core.Entities;
 using MarketDB.DataAccess.Context;
+using MarketDB.UI.UIHelper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using System.Globalization;
 
 namespace MarketDB.UI
@@ -20,6 +22,7 @@ namespace MarketDB.UI
 
             using var context = _contextFactory.CreateDbContext();
             var kategoriler = context.Categories.ToList();
+            kategoriler.Insert(0, new Kategori() { Id = 0, KategoriAdi = "Kategori Seçin." });
             cmbUrunKategorisi.DataSource = kategoriler;
             cmbUrunKategorisi.DisplayMember = "KategoriAdi";
             cmbUrunKategorisi.ValueMember = "Id";
@@ -28,7 +31,12 @@ namespace MarketDB.UI
 
         private void btnUrunSave_Click(object sender, EventArgs e)
         {
-            btnUrunSave.Enabled = false;
+
+            if (cmbUrunKategorisi.SelectedValue  is not int secilenKategoriId || secilenKategoriId == 0)
+            {
+                MessageBox.Show("Bir Kategori Seçin!");
+                return;
+            }
             bool fiyatGirisKontrol = decimal.TryParse(txtUrunFiyati.Text.Replace(",", "."), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out decimal fiyat);
             if (!fiyatGirisKontrol)
@@ -49,13 +57,14 @@ namespace MarketDB.UI
                 UrunMarkasi = txtUrunMarkasi.Text.ToUpper(trCulture),
                 UrunFiyati = fiyat,
                 UrunCinsi = txtUrunCinsi.Text.ToUpper(trCulture),
-                KategoriId = Convert.ToInt32(cmbUrunKategorisi.SelectedValue)
+                KategoriId = secilenKategoriId
             };
 
             using var context = _contextFactory.CreateDbContext();
             context.Products.Add(urun);
             context.SaveChanges();
-
+            MessageBox.Show("Ürün Kaydedildi\nThe product was saved");
+            this .Close();
         }
 
         private void TextBox_TextChanged(object sender, EventArgs e)

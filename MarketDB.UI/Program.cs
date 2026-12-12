@@ -1,3 +1,4 @@
+using MarketDB.Business;
 using MarketDB.DataAccess.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.SqlServer;
@@ -37,6 +38,7 @@ namespace MarketDB.UI
             // yeni Claude ile paylaşılmadı!
             builder.Services.AddTransient<frmUrunIslemleriForm>();
             builder.Services.AddTransient<frmMarketIslemleriForm>();
+            builder.Services.AddSingleton<OdemeTuruHesabi>();
 
             var host =builder.Build();
             var dashboardForm = host.Services.GetRequiredService<DashboardForm>();

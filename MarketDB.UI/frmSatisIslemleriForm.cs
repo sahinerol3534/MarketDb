@@ -3,6 +3,7 @@ using MarketDB.Core.Entities;
 using MarketDB.DataAccess.Context;
 using MarketDB.UI.UIHelper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using System.Globalization;
 
@@ -17,12 +18,15 @@ namespace MarketDB.UI
         private int? tuketiciId;
         private BindingList<SatisKalemi> SatisKalemleriGeciciListe = new BindingList<SatisKalemi>();
 
-        public frmSatisIslemleriForm(IDbContextFactory<MarketDbContext> dbContextFactory)
+        public frmSatisIslemleriForm(IDbContextFactory<MarketDbContext> dbContextFactory, OdemeTuruHesabi odemeTuruHesabi)
         {
             InitializeComponent();
             _dbContextFactory = dbContextFactory;
-            _odemeTuruHesabi = new OdemeTuruHesabi();
+            _odemeTuruHesabi= odemeTuruHesabi;
+           
+           // _odemeTuruHesabi = new OdemeTuruHesabi();
         }
+
 
         private void frmSatisIslemleriForm_Load(object sender, EventArgs e)
         {

@@ -48,18 +48,25 @@ namespace MarketDB.UI
 
         private void btnUrunIslemleri_Click(object sender, EventArgs e)
         {
-            var frm = new frmUrunIslemleriForm(_contextFactory);
-            frm.Show();
+            // Eski yol formu new kullanarak el ile oluşturma
+            //var frm = new frmUrunIslemleriForm(_contextFactory);
+            //frm.Show();
+            using var frmUrunForm = _serviceProvider.GetRequiredService<frmUrunIslemleriForm>();
+            frmUrunForm.ShowDialog();
         }
 
         private void btnMarketIslemleri_Click(object sender, EventArgs e)
         {
-            var frmMarket = new frmMarketIslemleriForm(_contextFactory);
-            frmMarket.Show();
+            // Eski yol formu new kullanarak el ile oluşturma
+            //var frmMarket = new frmMarketIslemleriForm(_contextFactory);
+            //frmMarket.Show();
+            using var frmMarketForm = _serviceProvider.GetRequiredService<frmMarketIslemleriForm>();
+            frmMarketForm.ShowDialog();
         }
 
         private void btnTuketiciIslemleri_Click(object sender, EventArgs e)
         {
+            // Eski yol formu new kullanarak el ile oluşturma
             //var frmTuketici = new frmTuketiciIslemleriForm(_contextFactory);
             //frmTuketici.Show();
            using var frmTuketiciForm =_serviceProvider.GetRequiredService<frmTuketiciIslemleriForm>();
@@ -68,8 +75,9 @@ namespace MarketDB.UI
 
         private void btnSatisIslemleri_Click(object sender, EventArgs e)
         {
-           // var frmSatis = new frmSatisIslemleriForm(_contextFactory);
-           // frmSatis.ShowDialog();
+            // Eski yol formu new kullanarak el ile oluşturma
+            // var frmSatis = new frmSatisIslemleriForm(_contextFactory);
+            // frmSatis.ShowDialog();
             using var frmSatisForm = _serviceProvider.GetRequiredService<frmSatisIslemleriForm>();
             frmSatisForm.ShowDialog();
         }

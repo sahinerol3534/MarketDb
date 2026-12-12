@@ -34,6 +34,10 @@ namespace MarketDB.UI
             builder.Services.AddTransient<DashboardForm>();
             builder.Services.AddTransient<frmSatisIslemleriForm>();
             builder.Services.AddTransient<frmTuketiciIslemleriForm>();
+            // yeni Claude ile paylaşılmadı!
+            builder.Services.AddTransient<frmUrunIslemleriForm>();
+            builder.Services.AddTransient<frmMarketIslemleriForm>();
+
             var host =builder.Build();
             var dashboardForm = host.Services.GetRequiredService<DashboardForm>();
             Application.Run(dashboardForm);     

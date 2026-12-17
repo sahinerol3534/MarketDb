@@ -22,7 +22,7 @@ namespace MarketDB.UI
 
             using var context = _contextFactory.CreateDbContext();
             var kategoriler = context.Categories.ToList();
-            kategoriler.Insert(0, new Kategori() { Id = 0, KategoriAdi = "Kategori Seçin." });
+            kategoriler.Insert(0, new Kategori() { Id = 0, KategoriAdi = "Kategori Seçin" });
             cmbUrunKategorisi.DataSource = kategoriler;
             cmbUrunKategorisi.DisplayMember = "KategoriAdi";
             cmbUrunKategorisi.ValueMember = "Id";
@@ -63,8 +63,18 @@ namespace MarketDB.UI
             using var context = _contextFactory.CreateDbContext();
             context.Products.Add(urun);
             context.SaveChanges();
-            MessageBox.Show("Ürün Kaydedildi\nThe product was saved");
-            this .Close();
+            var msgresult= MessageBox.Show("Ürün Kaydedildi\nThe product was saved\nYeni Ürün Girecek misiniz?","Ürün Kaydı", MessageBoxButtons.YesNo);
+            if (msgresult == DialogResult.Yes) { UrunFormunuTemizle();}
+            else { this.Close(); }
+            
+        }
+        private void UrunFormunuTemizle()
+        {
+            txtUrunAdi.Text = "";
+             txtUrunMarkasi.Text ="";
+            txtUrunFiyati.Text ="";
+            txtUrunCinsi.Text = "";
+            cmbUrunKategorisi.SelectedIndex = 0;
         }
 
         private void TextBox_TextChanged(object sender, EventArgs e)

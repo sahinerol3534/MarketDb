@@ -122,13 +122,14 @@
             // 
             // btnOdemeyeGec
             // 
+            btnOdemeyeGec.BackColor = Color.Snow;
             btnOdemeyeGec.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
             btnOdemeyeGec.Location = new Point(425, 344);
             btnOdemeyeGec.Name = "btnOdemeyeGec";
             btnOdemeyeGec.Size = new Size(233, 37);
             btnOdemeyeGec.TabIndex = 44;
             btnOdemeyeGec.Text = " Ödeme Bilgilerine Geç";
-            btnOdemeyeGec.UseVisualStyleBackColor = true;
+            btnOdemeyeGec.UseVisualStyleBackColor = false;
             btnOdemeyeGec.Click += btnOdemeyeGec_Click;
             // 
             // cmbAltKategori
@@ -195,7 +196,6 @@
             rdPesin.TabStop = true;
             rdPesin.Text = "Pesin";
             rdPesin.UseVisualStyleBackColor = true;
-           
             // 
             // cmbTaksitSayisi
             // 
@@ -244,6 +244,7 @@
             // 
             // dgvSatisKalemleriGosterimi
             // 
+            dgvSatisKalemleriGosterimi.AllowUserToAddRows = false;
             dgvSatisKalemleriGosterimi.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvSatisKalemleriGosterimi.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dgvSatisKalemleriGosterimi.Location = new Point(491, 51);
@@ -251,6 +252,7 @@
             dgvSatisKalemleriGosterimi.RowHeadersWidth = 51;
             dgvSatisKalemleriGosterimi.Size = new Size(1241, 188);
             dgvSatisKalemleriGosterimi.TabIndex = 7;
+            dgvSatisKalemleriGosterimi.CellContentClick += dgvSatisKalemleriGosterimi_CellContentClick;
             // 
             // lblTaksitSayisi
             // 
@@ -451,7 +453,6 @@
             txtFisNo.Name = "txtFisNo";
             txtFisNo.Size = new Size(233, 27);
             txtFisNo.TabIndex = 15;
-           
             // 
             // lblFisNo
             // 

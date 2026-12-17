@@ -3,7 +3,6 @@ using MarketDB.Core.Entities;
 using MarketDB.DataAccess.Context;
 using MarketDB.UI.UIHelper;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using System.Globalization;
 
@@ -22,9 +21,9 @@ namespace MarketDB.UI
         {
             InitializeComponent();
             _dbContextFactory = dbContextFactory;
-            _odemeTuruHesabi= odemeTuruHesabi;
-           
-           // _odemeTuruHesabi = new OdemeTuruHesabi();
+            _odemeTuruHesabi = odemeTuruHesabi;
+
+            // _odemeTuruHesabi = new OdemeTuruHesabi();
         }
 
 
@@ -34,8 +33,11 @@ namespace MarketDB.UI
             cmbMarket.Enabled = false;
             cmbSube.Enabled = false;
             chkKrediKarti.Enabled = false;
+            cmbKrediKartlari.Enabled = false;
             chkNakit.Enabled = false;
             cmbKategori.Enabled = false;
+            cmbAltKategori.Enabled = false;
+            cmbUrun.Enabled = false;
             cmbTaksitSayisi.Enabled = false;
             dgvSatisKalemleriGosterimi.AutoGenerateColumns = false;
             btnKalemleriKaydet.Enabled = false;
@@ -49,6 +51,7 @@ namespace MarketDB.UI
             DgvKolonEkle(nameof(SatisKalemi.OdemeAdi), "Ödeme Şekli");
             DgvKolonEkle(nameof(SatisKalemi.TaksitSayisi), "Taksit Sayısı");
             DgvKolonEkle(nameof(SatisKalemi.TaksitTutari), "Taksit Tutarı");
+            DgvSilmeKolonEkle("Seçili Ürün Silme", "colSil", "Sil");
 
             List<Marketler> marketler;
             {
@@ -185,34 +188,28 @@ namespace MarketDB.UI
         {
             if (cmbUrun.SelectedValue is int seciliUrunId && seciliUrunId != 0)
             {
-
                 btnSatisKalemiEkle.Enabled = true;
             }
-            else
-            {
-                btnSatisKalemiEkle.Enabled = false;
-            }
         }
-
+       
         private void btnSatisKalemiEkle_Click(object sender, EventArgs e)
         {
-
-            if (cmbUrun.SelectedItem is not Urun seciliUrun)
+            if (cmbUrun.SelectedItem is not Urun seciliUrun || seciliUrun.Id == 0)
             {
-                MessageBox.Show("Bir Ürün Girin!");
-                return;
+                MessageBox.Show("Bir Ürün Seçin!");
+            return;
             }
-
-            bool urunMiktari = decimal.TryParse(txtMiktar.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal miktar);
-            if (!urunMiktari || miktar <= 0)
-            {
-                MessageBox.Show("Ürün Miktarı Girin!");
-                return;
-            }
+        
             bool urunFiyati = decimal.TryParse(txtBirimFiyat.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal urunBirimFiyati);
             if (!urunFiyati || urunBirimFiyati <= 0)
             {
                 MessageBox.Show("Ürün Fiyatı Girin!");
+                return;
+            }
+            bool urunMiktari = decimal.TryParse(txtMiktar.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal miktar);
+            if (!urunMiktari || miktar <= 0)
+            {
+                MessageBox.Show("Ürün Miktarı Girin!");
                 return;
             }
             decimal.TryParse(txtIndirimTutari.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal indirim);
@@ -272,8 +269,7 @@ namespace MarketDB.UI
                 OdemeSekli = odemeSekilleri
             };
             SatisKalemleriGeciciListe.Add(satisKalemi);
-            decimal satisKalemToplamTutari = SatisKalemleriGeciciListe.Sum(t => t.KalemToplami);
-            lblOdemeToplami.Text = satisKalemToplamTutari.ToString();
+            OdemeEtiketleriniGuncelle();
             btnSatisKalemiEkle.Enabled = false;
             KalemFormunuTemizle();
             btnOdemeyeGec.Enabled = true;
@@ -283,15 +279,12 @@ namespace MarketDB.UI
 
         private void cmbKategori_SelectedIndexChanged(object sender, EventArgs e)
         {
-            txtNakitTutar.ReadOnly = true;
-            txtNakitTutar.Enabled = false;
-            chkNakit.Checked = false;
-            btnKalemleriKaydet.Enabled = false;
-            btnOdemeyeGec.Enabled = false;
+            btnOdemeyeGec.Enabled = SatisKalemleriGeciciListe.Count > 0;
             if (cmbKategori.SelectedValue is not int secKategoriId || secKategoriId == 0)
             {
                 cmbAltKategori.DataSource = null;
                 cmbUrun.DataSource = null;
+                cmbAltKategori.Enabled = false;
                 return;
             }
             using var context = _dbContextFactory.CreateDbContext();
@@ -306,16 +299,16 @@ namespace MarketDB.UI
             cmbAltKategori.DataSource = altKategoriler;
             cmbAltKategori.DisplayMember = nameof(Kategori.KategoriAdi);
             cmbAltKategori.ValueMember = nameof(Kategori.Id);
-
+            cmbAltKategori.Enabled = altKategoriler.Count > 1;
+            
         }
-
 
         private void cmbAltKategori_SelectedIndexChanged(object sender, EventArgs e)
         {
-
-            if (cmbAltKategori.SelectedValue is not int seciliAltKategoriId || seciliAltKategoriId == 0)
+            if (cmbAltKategori.SelectedValue is not int seciliAltKategoriId || seciliAltKategoriId == 0 )
             {
                 cmbUrun.DataSource = null;
+                cmbUrun.Enabled = false;
                 return;
             }
 
@@ -331,7 +324,7 @@ namespace MarketDB.UI
             cmbUrun.DataSource = urunler;
             cmbUrun.DisplayMember = nameof(Urun.UrunAdi);
             cmbUrun.ValueMember = nameof(Urun.Id);
-
+            cmbUrun.Enabled =urunler.Count > 1;
         }
 
 
@@ -345,7 +338,7 @@ namespace MarketDB.UI
 
         private void KalemFormunuTemizle()
         {
-            cmbKategori.SelectedIndex = -1;
+            cmbKategori.SelectedIndex = 0;
             cmbAltKategori.DataSource = null;
             cmbUrun.DataSource = null;
             txtMiktar.Text = "";
@@ -364,11 +357,21 @@ namespace MarketDB.UI
             dgvSatisKalemleriGosterimi.Columns.Add(kolon);
         }
 
+        private void DgvSilmeKolonEkle(string baslik, string name, string buttonText)
+        {
+            var silKolon = new DataGridViewButtonColumn();
+            silKolon.Name = name;
+            silKolon.HeaderText = baslik;
+            silKolon.UseColumnTextForButtonValue = true;
+            silKolon.Text = buttonText;
+            dgvSatisKalemleriGosterimi.Columns.Add(silKolon);
+        }
+
         private void btnKalemleriKaydet_Click(object sender, EventArgs e)
         {
             if (!chkNakit.Checked && !chkKrediKarti.Checked)
             {
-                btnKalemleriKaydet.Enabled = false;
+                
                 MessageBox.Show("Bir Ödeme Türü Seçin!");
                 return;
             }
@@ -383,7 +386,7 @@ namespace MarketDB.UI
                 MessageBox.Show("Satış Kalemi Ekleyin!");
                 return;
             }
-            decimal kalemlerToplami = SatisKalemleriGeciciListe.Sum(t => t.KalemToplami);
+            decimal kalemlerToplami = ToplamTutarGuncelle();
             decimal.TryParse(txtNakitTutar.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal nakitTutar);
             if (nakitTutar > kalemlerToplami)
             {
@@ -450,7 +453,7 @@ namespace MarketDB.UI
                     string logDosyaYolu = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "hata_log.txt");
                     File.AppendAllText(logDosyaYolu, logSatiri);
                 }
-                catch(Exception ) { }
+                catch (Exception) { }
             }
         }
 
@@ -476,6 +479,7 @@ namespace MarketDB.UI
 
         private void btnOdemeyeGec_Click(object sender, EventArgs e)
         {
+            btnKalemleriKaydet.Enabled = true;
             btnSatisKalemiEkle.Enabled = false;
             chkKrediKarti.Enabled = true;
             chkNakit.Enabled = true;
@@ -487,16 +491,17 @@ namespace MarketDB.UI
         }
         private void OdemeEtiketleriniGuncelle()
         {
-            btnKalemleriKaydet.Enabled = true;
-            decimal kalemlerToplami = SatisKalemleriGeciciListe.Sum(t => t.KalemToplami);
+            txtNakitTutar.ForeColor = SystemColors.WindowText; // ilave edilen satır
+            lblNakitTutar.ForeColor = SystemColors.WindowText;  // ilave edilen satır
+            
+            decimal kalemlerToplami = ToplamTutarGuncelle();
             if (chkNakit.Checked && !chkKrediKarti.Checked)
             {
 
                 txtNakitTutar.ReadOnly = true;
                 txtNakitTutar.Enabled = false;
                 txtNakitTutar.Text = kalemlerToplami.ToString();
-                lblKartOdemesi.Text = "";
-                lblOdemeToplami.Text = kalemlerToplami.ToString();
+                lblKartOdemesi.Text = ""; 
                 cmbKrediKartlari.Enabled = false;
             }
             else if (!chkNakit.Checked && chkKrediKarti.Checked)
@@ -506,7 +511,7 @@ namespace MarketDB.UI
                 txtNakitTutar.ReadOnly = true;
                 txtNakitTutar.Text = "";
                 lblKartOdemesi.Text = kalemlerToplami.ToString();
-                lblOdemeToplami.Text = kalemlerToplami.ToString();
+              
             }
             else if (chkNakit.Checked && chkKrediKarti.Checked)
             {
@@ -516,29 +521,64 @@ namespace MarketDB.UI
                 txtNakitTutar.ReadOnly = false;
                 decimal.TryParse(txtNakitTutar.Text.Replace(",", "."), CultureInfo.InvariantCulture, out decimal nakitTutarKismi);
                 decimal kartOdemesi = _odemeTuruHesabi.OdemeTuruneGoreTutarHesapla(kalemlerToplami, nakitTutarKismi);
-                if (nakitTutarKismi > kalemlerToplami) 
+                if (nakitTutarKismi > kalemlerToplami)
                 {
                     txtNakitTutar.ForeColor = Color.Red;
                     lblNakitTutar.ForeColor = Color.Red;
                 }
-                else 
+                else if (nakitTutarKismi == kalemlerToplami) { cmbKrediKartlari.Enabled = false; }
+                else
                 {
-                    txtNakitTutar.ForeColor = SystemColors.WindowText; 
-                    lblNakitTutar.ForeColor = SystemColors.WindowText; 
+                    txtNakitTutar.ForeColor = SystemColors.WindowText;
+                    lblNakitTutar.ForeColor = SystemColors.WindowText;
                 }
                 lblKartOdemesi.Text = kartOdemesi.ToString();
-                lblOdemeToplami.Text = kalemlerToplami.ToString();
+            
+         
             }
             else
             {
                 txtNakitTutar.Enabled = false;
                 txtNakitTutar.ReadOnly = true;
-                lblOdemeToplami.Text = kalemlerToplami.ToString();
+              
                 lblKartOdemesi.Text = "";
                 txtNakitTutar.Text = "";
                 cmbKrediKartlari.Text = "";
                 cmbKrediKartlari.Enabled = false;
             }
+        }
+
+        private void dgvSatisKalemleriGosterimi_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+           if ((e.ColumnIndex < 0 || e.RowIndex < 0)
+                || dgvSatisKalemleriGosterimi.Columns[ e.ColumnIndex].Name != "colSil" )
+            {
+                return;
+            }
+
+            var msgSatirSilme = MessageBox.Show("Ürün Silinecek! Emin misiniz?\nThe item will be removed! Are you sure?", "",MessageBoxButtons.YesNo);
+            if (msgSatirSilme == DialogResult.Yes)
+            {
+                SatisKalemleriGeciciListe.RemoveAt( e.RowIndex );
+                OdemeEtiketleriniGuncelle();
+                if (ToplamTutarGuncelle() ==0)
+                {
+                    MessageBox.Show("Ürünler Silindi Yeni Ürün Giriniz!\nAll Items have been deleted. Please add a new item");          
+                    btnOdemeyeGec.Enabled = false;
+                    chkKrediKarti.Enabled = false;
+                    chkNakit.Enabled = false;
+                    btnKalemleriKaydet.Enabled = false;
+                    return;
+                }
+            }
+         
+         }
+
+        private decimal ToplamTutarGuncelle()
+        {
+            decimal satisKalemToplamTutari = SatisKalemleriGeciciListe.Sum(t => t.KalemToplami);
+            lblOdemeToplami.Text = satisKalemToplamTutari.ToString();
+            return satisKalemToplamTutari;
         }
     }
 }
